@@ -10,8 +10,12 @@ export default async function handler(req, res) {
     const { stripe, db } = services();
     const { data: { user }, error: authError } = await db.auth.getUser(token);
     if (authError || !user) return res.status(401).json({ error: 'Sessão inválida' });
+    
     const { data: profile, error } = await db.from('profiles')
-      .select('stripe_customer_id').eq('id', user.id).single();
+      .select('stripe_customer_id')
+      .eq('id', user.id)
+      .maybeSingle();
+      
     if (error) throw error;
     if (!profile?.stripe_customer_id) {
       return res.status(200).json({ plan: 'free', plan_expires_at: null });
