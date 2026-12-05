@@ -18,7 +18,7 @@ export default async function handler(req, res) {
     if (!priceId) throw new Error('Preço Stripe não configurado');
     const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
     const { data: profile, error: profileError } = await db.from('profiles')
-      .select('stripe_customer_id').eq('id', user.id).single();
+      .select('stripe_customer_id').eq('id', user.id).maybeSingle();
     if (profileError) throw profileError;
     let customer = profile.stripe_customer_id;
     if (!customer) {
@@ -31,7 +31,7 @@ export default async function handler(req, res) {
       if (updateError) throw updateError;
       if (!updated) {
         const { data: concurrent, error: concurrentError } = await db.from('profiles')
-          .select('stripe_customer_id').eq('id', user.id).single();
+          .select('stripe_customer_id').eq('id', user.id).maybeSingle();
         if (concurrentError || !concurrent?.stripe_customer_id) throw new Error('Não foi possível associar cliente Stripe');
         customer = concurrent.stripe_customer_id;
       }

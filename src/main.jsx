@@ -138,7 +138,7 @@ function App() {
     if (db && session) {
       const { data, error } = await db.from('bmi_records')
         .insert({ user_id: session.user.id, weight_kg: w, height_m: h, bmi, category: classification })
-        .select('id,weight_kg,height_m,bmi,category,created_at').single();
+        .select('id,weight_kg,height_m,bmi,category,created_at').maybeSingle();
       if (error) setMessage('Não foi possível salvar: ' + error.message);
       else setHistory(prev => [data, ...prev].slice(0, 100));
     }
